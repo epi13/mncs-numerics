@@ -180,19 +180,16 @@ fn sum_view<N: Nat>(view: [f64; up_to N]) -> (result: f64) {
     return acc;
 }
 
-// Sum of the first k lanes via a dynamic subslice. k <= N returns
-// the prefix sum (k == 0 is the empty prefix, summing to 0.0); k > N
-// fails closed at the view construction ("view range end exceeds the
-// source length"), never silently clamps. The slice derives capacity
-// `up_to 1024` (the model ceiling), so the view reduces at
-// `sum_view<1024>`: narrowing to the symbolic `up_to N` is refused
-// (MNE188), and inference does not cross view bounds anyway (MNE220,
-// pressure P-018) — both explicit spellings are load-bearing. The
-// capacity is only a static upper bound: every N satisfies
-// N <= 1024, and `sum_view` iterates the live span, so the value is
-// the exact prefix sum for every width.
+// Sum the first k lanes in their original order. Validate the endpoint
+// before any arithmetic. An oversized prefix explicitly triggers the same
+// runtime failure as an invalid prefix view (P-020).
 fn take_sum<N: Nat>(xs: [f64; N], k: u64) -> (result: f64) {
-    return sum_view<1024>(xs[0..k]);
+    if k > xs.len { fail isolated; }
+    iterate i over xs carrying acc: f64 = 0.0 {
+        if i == k { return acc; }
+        next acc = acc + xs[i];
+    }
+    return acc;
 }
 
 // Mean outcome over a view: the mean, or Empty for a zero-length

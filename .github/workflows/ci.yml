@@ -1,5 +1,4 @@
 name: CI
-
 on:
   push:
     branches: [main]
@@ -15,96 +14,109 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: mncs-numerics
-      - name: Committed corpora match the oracle
-        run: |
-          set -euo pipefail
-          cd mncs-numerics
-          python3 scripts/gen_corpora.py
-          git diff --exit-code -- tests/corpora \
-            || { echo "corpora differ from oracle output; run scripts/gen_corpora.py and commit"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          repository: epi13/mncs-reference-studies
+          ref: 942c3e49f3a8a61d36b2477685fc7eb7da305bc1
+          path: reference
+          sparse-checkout: experimental/native-oracles/mncs-numerics
+      - name: Regenerate independent expectations
+        working-directory: reference/experimental/native-oracles/mncs-numerics
+        run: python3 scripts/gen_corpora.py
+      - name: Compare every file and byte
+        run: diff -ru mncs-numerics/tests/corpora reference/experimental/native-oracles/mncs-numerics/target/corpora
 
   suites:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     needs: determinism
     strategy:
       fail-fast: false
       matrix:
-        backend: [mncs-research-bytecode, mncs-portable-wasm-mvp, mncs-c11,
-                  mncs-llvm-ir, mncs-cranelift]
+        backend: [mncs-research-bytecode, mncs-portable-wasm-mvp, mncs-c11, mncs-llvm-ir, mncs-cranelift]
+    defaults:
+      run:
+        working-directory: mncs-numerics
     steps:
       - uses: actions/checkout@v4
         with:
           path: mncs-numerics
       - uses: actions/checkout@v4
-        with:
-          repository: epi13/mncs-language
-          path: mncs-language
-      - name: Install LLVM toolchain for external-target backends
-        run: |
-          if ! command -v llc >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends llvm clang
-          fi
-          llc --version | head -2
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Build mncs-cli (release)
-        run: cargo build --release -p mncs-cli
-        working-directory: mncs-language
-      - name: Run suites on ${{ matrix.backend }}
-        run: |
-          set -euo pipefail
-          cd mncs-numerics
-          export MNCS_LANGUAGE_DIR=$GITHUB_WORKSPACE/mncs-language
-          export MNCS_BIN=$GITHUB_WORKSPACE/mncs-language/target/release/mncs
-          python3 scripts/run_tests.py --backends ${{ matrix.backend }}
-
-  native-contracts:
-    runs-on: ubuntu-latest
-    needs: determinism
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          path: mncs-numerics
-      - uses: actions/checkout@v4
-        with:
-          repository: epi13/mncs-language
-          path: mncs-language
-      - uses: actions/checkout@v4
+        if: matrix.backend == 'mncs-research-bytecode'
         with:
           repository: epi13/mncs-test
+          ref: 3fa0a10dd527fcb9419b9781f5d2304b95ed991c
           path: mncs-test
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Build mncs-cli (release)
-        run: cargo build --release -p mncs-cli
-        working-directory: mncs-language
-      - name: Run in-language contracts via mncs test
-        run: |
-          set -euo pipefail
-          cd mncs-numerics
-          export MNCS_LANGUAGE_DIR=$GITHUB_WORKSPACE/mncs-language
-          export MNCS_BIN=$GITHUB_WORKSPACE/mncs-language/target/release/mncs
-          python3 scripts/run_native_tests.py
+      - uses: actions/checkout@v4
+        if: matrix.backend == 'mncs-research-bytecode'
+        with:
+          repository: epi13/mncs-stdlib
+          ref: bb5b11a0c95dd9b63d630571734b785b2f315c87
+          path: mncs-stdlib
+      - name: Install LLVM
+        if: matrix.backend == 'mncs-llvm-ir'
+        run: sudo apt-get update && sudo apt-get install -y llvm clang
+      - name: Download pinned executor
+        run: curl --fail --location --silent --show-error --retry 3 --max-time 300 https://github.com/epi13/mncs-harness/releases/download/toolchain/mncs-executor-066897e/mncs-executor-linux-x86_64 --output mncs-executor
+      - run: sha256sum --check docs/executor.sha256
+      - run: chmod +x mncs-executor
+      - name: scalar-int
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run src/numerics/scalar_int.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/scalar_int.json --output-dir target/conformance/scalar_int/${{ matrix.backend }} > target-scalar-int.json
+      - name: scalar-float
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run src/numerics/scalar_float.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/scalar_float.json --output-dir target/conformance/scalar_float/${{ matrix.backend }} > target-scalar-float.json
+      - name: vec-int
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run src/numerics/vec_int.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/vec_int.json --output-dir target/conformance/vec_int/${{ matrix.backend }} > target-vec-int.json
+      - name: vec-float-reduce
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run src/numerics/vec_float_reduce.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/vec_float_reduce.json --output-dir target/conformance/vec_float_reduce/${{ matrix.backend }} > target-vec-float-reduce.json
+      - name: vec-float-build
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run src/numerics/vec_float_build.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/vec_float_build.json --output-dir target/conformance/vec_float_build/${{ matrix.backend }} > target-vec-float-build.json
+      - name: vec-float-mask
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run src/numerics/vec_float_mask.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/vec_float_mask.json --output-dir target/conformance/vec_float_mask/${{ matrix.backend }} > target-vec-float-mask.json
+      - name: mat-float-small
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run src/numerics/mat_float_small.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/mat_float_small.json --output-dir target/conformance/mat_float_small/${{ matrix.backend }} > target-mat-float-small.json
+      - name: mat-float
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run src/numerics/mat_float.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/mat_float.json --output-dir target/conformance/mat_float/${{ matrix.backend }} > target-mat-float.json
+      - name: mat-float-build
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run src/numerics/mat_float_build.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/mat_float_build.json --output-dir target/conformance/mat_float_build/${{ matrix.backend }} > target-mat-float-build.json
+      - name: examples-stats
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run examples/stats.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/examples_stats.json --output-dir target/conformance/examples_stats/${{ matrix.backend }} > target-examples-stats.json
+      - name: examples-trapezoid
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run examples/trapezoid.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/examples_trapezoid.json --output-dir target/conformance/examples_trapezoid/${{ matrix.backend }} > target-examples-trapezoid.json
+      - name: examples-solve-demo
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run examples/solve_demo.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/examples_solve_demo.json --output-dir target/conformance/examples_solve_demo/${{ matrix.backend }} > target-examples-solve-demo.json
+      - name: examples-logistic
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run examples/logistic.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/examples_logistic.json --output-dir target/conformance/examples_logistic/${{ matrix.backend }} > target-examples-logistic.json
+      - name: props-reduce
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run tests/drivers/prop_drivers_reduce.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/props_reduce.json --output-dir target/conformance/props_reduce/${{ matrix.backend }} > target-props-reduce.json
+      - name: props-build
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run tests/drivers/prop_drivers_build.mncs --backend ${{ matrix.backend }} --corpus tests/corpora/props_build.json --output-dir target/conformance/props_build/${{ matrix.backend }} > target-props-build.json
+      - name: contract-float
+        if: matrix.backend == 'mncs-research-bytecode'
+        run: ./mncs-executor test tests/native/contract_float.mncs --library src --library ../mncs-test/native --library ../mncs-stdlib/library --result target/contract_float.json --format json
+      - name: contract-int
+        if: matrix.backend == 'mncs-research-bytecode'
+        run: ./mncs-executor test tests/native/contract_int.mncs --library src --library ../mncs-test/native --library ../mncs-stdlib/library --result target/contract_int.json --format json
+      - name: bench-sum-256
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run benches/bench_reduce.mncs --backend ${{ matrix.backend }} --corpus benches/corpora/bench_sum_256.json --output-dir target/conformance/bench_sum_256/${{ matrix.backend }} > target-bench-sum-256.json
+      - name: bench-sum-1024
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run benches/bench_reduce.mncs --backend ${{ matrix.backend }} --corpus benches/corpora/bench_sum_1024.json --output-dir target/conformance/bench_sum_1024/${{ matrix.backend }} > target-bench-sum-1024.json
+      - name: bench-dot-256
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run benches/bench_reduce.mncs --backend ${{ matrix.backend }} --corpus benches/corpora/bench_dot_256.json --output-dir target/conformance/bench_dot_256/${{ matrix.backend }} > target-bench-dot-256.json
+      - name: bench-masked-dot-256
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run benches/bench_reduce.mncs --backend ${{ matrix.backend }} --corpus benches/corpora/bench_masked_dot_256.json --output-dir target/conformance/bench_masked_dot_256/${{ matrix.backend }} > target-bench-masked-dot-256.json
+      - name: bench-rotate-256
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run benches/bench_build.mncs --backend ${{ matrix.backend }} --corpus benches/corpora/bench_rotate_256.json --output-dir target/conformance/bench_rotate_256/${{ matrix.backend }} > target-bench-rotate-256.json
+      - name: bench-axpy-256
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run benches/bench_build.mncs --backend ${{ matrix.backend }} --corpus benches/corpora/bench_axpy_256.json --output-dir target/conformance/bench_axpy_256/${{ matrix.backend }} > target-bench-axpy-256.json
+      - name: bench-matvec-8
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run benches/bench_build.mncs --backend ${{ matrix.backend }} --corpus benches/corpora/bench_matvec_8.json --output-dir target/conformance/bench_matvec_8/${{ matrix.backend }} > target-bench-matvec-8.json
+      - name: bench-matmul-8
+        run: time env MNCS_LIBRARY_PATH=src ./mncs-executor experiment run benches/bench_build.mncs --backend ${{ matrix.backend }} --corpus benches/corpora/bench_matmul_8.json --output-dir target/conformance/bench_matmul_8/${{ matrix.backend }} > target-bench-matmul-8.json
 
-  bench-smoke:
-    runs-on: ubuntu-latest
-    needs: determinism
-    steps:
-      - uses: actions/checkout@v4
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          path: mncs-numerics
-      - uses: actions/checkout@v4
-        with:
-          repository: epi13/mncs-language
-          path: mncs-language
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Build mncs-cli (release)
-        run: cargo build --release -p mncs-cli
-        working-directory: mncs-language
-      - name: Benchmark smoke (one kernel, reference backend)
-        run: |
-          set -euo pipefail
-          cd mncs-numerics
-          export MNCS_LANGUAGE_DIR=$GITHUB_WORKSPACE/mncs-language
-          export MNCS_BIN=$GITHUB_WORKSPACE/mncs-language/target/release/mncs
-          python3 scripts/bench.py --backends mncs-research-bytecode \
-            --kernels bench_sum_256
+          name: numerics-${{ matrix.backend }}
+          path: |
+            mncs-numerics/target-*.json
+            mncs-numerics/target/contract_*.json

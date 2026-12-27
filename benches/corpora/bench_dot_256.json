@@ -1,0 +1,29 @@
+{
+ "schema_version": "0.2",
+ "name": "bench",
+ "cases": [
+  {
+   "id": "bench_dot_256",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "mncs.numerics.bench_reduce.v1",
+     "function": "bench_dot_256"
+    },
+    "arguments": [],
+    "step_budget": 1000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "float": {
+      "bits": 4647714815446351872,
+      "type": {
+       "bits": 64
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

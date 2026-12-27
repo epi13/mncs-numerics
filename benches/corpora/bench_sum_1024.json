@@ -1,0 +1,29 @@
+{
+ "schema_version": "0.2",
+ "name": "bench",
+ "cases": [
+  {
+   "id": "bench_sum_1024",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "mncs.numerics.bench_reduce.v1",
+     "function": "bench_sum_1024"
+    },
+    "arguments": [],
+    "step_budget": 1000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "float": {
+      "bits": 4652218415073722368,
+      "type": {
+       "bits": 64
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

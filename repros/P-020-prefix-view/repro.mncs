@@ -1,0 +1,13 @@
+mncs 0.16;
+module mncs.numerics.vec_float_reduce.v1;
+
+fn sum_view<N: Nat>(view: [f64; up_to N]) -> (result: f64) {
+    iterate i over view carrying acc: f64 = 0.0 {
+        next acc = acc + view[i];
+    }
+    return acc;
+}
+
+fn take_sum<N: Nat>(xs: [f64; N], k: u64) -> (result: f64) {
+    return sum_view<1024>(xs[0..k]);
+}

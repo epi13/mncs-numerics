@@ -8,16 +8,16 @@
   oracle and tooling only; never move library semantics into it to dodge a
   language inconvenience — file a pressure instead.
 - Never broaden tolerances merely to make a test green without scientific justification.
-- Committed corpora assert exact bits. The oracle (`scripts/gen_corpora.py`) mirrors
-  MNCS operation order AND validates algorithmic quality with asserts at generation
-  time. If the oracle is wrong, fix the oracle; if MNCS is wrong, file a pressure.
-- Separate language semantics, compiler optimization bugs, backend differences and genuinely ill-conditioned algorithms.
-- Record concrete MNCS gaps in `docs/LANGUAGE_PRESSURES.md` with a runnable
-  reproducer under `repros/`. Never delete a pressure because a workaround exists;
-  never keep one after it reproduces green — re-run repros against the current
-  toolchain and update status.
-- Backend refusals are pinned, not passed: add them to `expected_refusals` in
-  `scripts/run_tests.py` with the pressure ID, and flag any unexpected pass.
-- Workflow: `python3 scripts/gen_corpora.py` then
-  `python3 scripts/run_tests.py [--backends ...] [--suites ...]` with
-  `MNCS_LIBRARY_PATH=src` (set automatically by the runners).
+- Committed corpora assert exact bits. The pinned study in
+  `mncs-reference-studies/experimental/native-oracles/mncs-numerics`
+  mirrors operation order and checks residuals and closed forms. Compare
+  all files byte for byte before accepting a change. Never derive expected
+  results from the implementation under test.
+- Separate language semantics, optimization bugs, backend differences
+  and conditioning. Record compiler gaps and runnable reproducers in
+  `docs/LANGUAGE_PRESSURES.md` and `repros/`. Recheck pressure status
+  against the current toolchain before closing it.
+- Run the commands in `.mncs/project.json`. Every backend must satisfy
+  the expected values and statuses, including traps. No refusals are
+  currently expected. Record a new refusal separately from passes and
+  flag unexpected recovery.

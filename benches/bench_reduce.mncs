@@ -5,7 +5,7 @@ mncs 0.16;
 // are split by construction-vs-reduction shape, retained from the
 // P-001 era when one `replace` anywhere in the file poisoned LLVM
 // for the whole artifact (repaired; the split is now organization).
-// See docs/BENCHMARKS.md and scripts/bench.py.
+// See docs/BENCHMARKS.md and benches/corpora/.
 
 module mncs.numerics.bench_reduce.v1;
 

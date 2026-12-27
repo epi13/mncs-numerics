@@ -27,17 +27,19 @@
         "version": "0.16"
       },
       "evidence_refs": [
-        "scripts/run_tests.py"
+        "src/numerics/vec_float_reduce.mncs"
       ],
       "required": true
     }
   ],
   "entry": [
-    "python3 scripts/run_tests.py"
+    "env MNCS_LIBRARY_PATH=src ../mncs-language/target/release/mncs experiment run src/numerics/scalar_int.mncs --backend mncs-research-bytecode --corpus tests/corpora/scalar_int.json --output-dir target/conformance/scalar_int/mncs-research-bytecode",
+    "../mncs-language/target/release/mncs test tests/native/contract_float.mncs --library src --library ../mncs-test/native --library ../mncs-stdlib/library --result target/contract_float.json --format json",
+    "../mncs-language/target/release/mncs test tests/native/contract_int.mncs --library src --library ../mncs-test/native --library ../mncs-stdlib/library --result target/contract_int.json --format json"
   ],
   "purpose": "Foundational numerical computing in MNCS, built to be depended upon — and built in a way that pressures the language into revealing what it cannot yet express.",
   "repository": "mncs-numerics",
   "schema_version": "mncs.project-view/1",
-  "source_identity": "sha256:a3a7bbfc5a3358ee62d330c7e060b00e3de743080335938ed067b59d9e433dde",
+  "source_identity": "sha256:8a0f8da2931cbb64ac39870dc478b354458c9b6577a9fc590544a4f966d131ae",
   "structure": {}
 }

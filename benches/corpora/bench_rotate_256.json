@@ -1,0 +1,29 @@
+{
+ "schema_version": "0.2",
+ "name": "bench",
+ "cases": [
+  {
+   "id": "bench_rotate_256",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "mncs.numerics.bench_build.v1",
+     "function": "bench_rotate_256"
+    },
+    "arguments": [],
+    "step_budget": 1000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "float": {
+      "bits": 4643211215818981376,
+      "type": {
+       "bits": 64
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

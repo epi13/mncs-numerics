@@ -619,7 +619,7 @@ disposition after re-running against the current toolchain:
 - **Affects:** every hot loop (`dot`, `sum`, `axpy`, `matvec`,
   `matmul` cells, Newton iterations).
 - **Repro:** `repros/P-014-loop-lowering/` — a 4-lane float dot
-  product plus the compiler's own emitted C11 and LLVM IR for it
+  product. Its README links the archived C11 and LLVM IR
   (regenerate: `experiment run repro.mncs --backend <be> --corpus
   <empty-corpus> --output-dir DIR`).
 - **Expected:** a well-structured bounded traversal lowers to a
@@ -869,3 +869,22 @@ disposition after re-running against the current toolchain:
 - **Regression test:** the P-019 compile repro + the native suites
   (which delete their workaround bindings when it lands).
 - **Depends on:** none. Dual of P-018.
+
+## P-020 — Generic prefix view rejected under Profile 0.16
+
+The [minimal reproducer](../repros/P-020-prefix-view/repro.mncs) passes
+a dynamic slice to `sum_view<1024>`. The local Linux x86-64 release CLI
+(SHA-256 `bc370c85ddddad5acaedd0c0339652c8089abe5273657ad1fc9c91d1e48413dd`)
+rejects specialization with MNE182 on the full reduction suite across
+all five backends. The minimal bytecode case also reproduces MNE182.
+The published 066897e executor accepts the minimal case.
+
+```bash
+../mncs-language/target/release/mncs experiment run repros/P-020-prefix-view/repro.mncs --backend mncs-research-bytecode --corpus repros/P-020-prefix-view/corpus.json --output-dir target/prefix-repro
+```
+
+The library now rejects an oversized k explicitly and iterates the
+original array up to k in the same order. Keep the empty, partial,
+full, length-plus-one and maximum-u64 cases. Close this pressure when
+the current compiler admits the reproducer and satisfies all five
+expectations without changing the profile or widening the tolerance.

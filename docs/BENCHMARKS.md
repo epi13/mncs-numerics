@@ -3,7 +3,7 @@
 Kernels in `benches/` (`bench_reduce.mncs` and `bench_build.mncs`,
 both on all backends since the P-001 repair; the build file was
 bytecode/C11/Cranelift-only while the P-001 envelope held — the
-baseline below is marked per cell), measured by `scripts/bench.py`.
+baseline below is marked per cell), measured by the historical Python harness.
 Every number below is gated on the kernel returning its exact
 expected scalar first; a benchmark of wrong code would not be
 recorded.
@@ -88,14 +88,14 @@ prose.
 
 ## Workflow
 
+Use a benchmark command from `.mncs/project.json`. The kernel and
+backend each have their own output directory. For example, run
+
 ```bash
-python3 scripts/bench.py                                   # full matrix (~10 min, debug CLI)
-python3 scripts/bench.py --backends mncs-research-bytecode --kernels bench_sum_256
-python3 scripts/bench.py --kernels bench_dot_256,bench_matmul_8
+time env MNCS_LIBRARY_PATH=src ../mncs-language/target/release/mncs experiment run benches/bench_reduce.mncs --backend mncs-research-bytecode --corpus benches/corpora/bench_sum_256.json --output-dir target/conformance/bench_sum_256/mncs-research-bytecode
 ```
 
-Evidence lands in `target/bench-<timestamp>.json` (git-ignored; copy
-numbers here when updating the baseline). A release-built CLI cuts
-wall times substantially; the committed numbers are debug-build and
-labeled as such — do not mix release numbers into this table without
-saying so.
+Only report timings on successful exact comparisons. Keep the JSON
+case steps, toolchain revision, build mode, processor and elapsed time
+together. The historical table uses a debug build. Report release
+measurements separately.

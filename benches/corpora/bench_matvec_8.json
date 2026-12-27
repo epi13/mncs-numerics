@@ -1,0 +1,29 @@
+{
+ "schema_version": "0.2",
+ "name": "bench",
+ "cases": [
+  {
+   "id": "bench_matvec_8",
+   "request": {
+    "schema_version": "0.1",
+    "target": {
+     "module": "mncs.numerics.bench_build.v1",
+     "function": "bench_matvec_8"
+    },
+    "arguments": [],
+    "step_budget": 1000000
+   },
+   "expected_status": "returned",
+   "expected": [
+    {
+     "float": {
+      "bits": 4634204016564240384,
+      "type": {
+       "bits": 64
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

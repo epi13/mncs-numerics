@@ -2,7 +2,7 @@
 
 Full report: `docs/LANGUAGE_PRESSURES.md#P-014`.
 
-`repro.mncs` is a 4-lane float dot product. The exhibits are the
+`repro.mncs` is a 4-lane float dot product. The [archived exhibits](https://github.com/epi13/mncs-reference-studies/tree/942c3e49f3a8a61d36b2477685fc7eb7da305bc1/experimental/native-oracles/mncs-numerics/P-014) are the
 compiler's own artifacts for it (regenerate with `experiment run
 --output-dir`, any empty corpus):
 

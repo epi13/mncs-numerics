@@ -6,7 +6,15 @@
 Foundational numerical computing in MNCS, built to be depended upon — and built in a way that pressures the language into revealing what it cannot yet express.
 
 ```bash
-python3 scripts/run_tests.py
+env MNCS_LIBRARY_PATH=src ../mncs-language/target/release/mncs experiment run src/numerics/scalar_int.mncs --backend mncs-research-bytecode --corpus tests/corpora/scalar_int.json --output-dir target/conformance/scalar_int/mncs-research-bytecode
+```
+
+```bash
+../mncs-language/target/release/mncs test tests/native/contract_float.mncs --library src --library ../mncs-test/native --library ../mncs-stdlib/library --result target/contract_float.json --format json
+```
+
+```bash
+../mncs-language/target/release/mncs test tests/native/contract_int.mncs --library src --library ../mncs-test/native --library ../mncs-stdlib/library --result target/contract_int.json --format json
 ```
 
 Declared capabilities (declarations do not establish execution health):
@@ -25,12 +33,10 @@ cannot yet express.
 generic reductions, guarded/masked reductions, elementwise kernels,
 rotation, small and generic matrices, stability showcases) together
 with the adversarial harness that executes it: a deterministic
-Python oracle generates 418 execution cases, and
-`scripts/run_tests.py` runs every suite on all five compiler
-backends with no refusal pins. A second, native verification path
-runs in-language contracts through `mncs test` (mncs-test):
-`tests/native/` holds Profile 0.18 `test` declarations over the
-0.16 library, executed by `scripts/run_native_tests.py`. When the
+Python oracle in the reference studies generates 418 execution cases.
+The project's manifest runs each corpus on all five compiler backends.
+Two Profile 0.18 native suites exercise the Profile 0.16 library through
+`mncs test`. When the
 language cannot express a reasonable API, the gap is filed as a
 pressure report with a minimal reproducer
 (`docs/LANGUAGE_PRESSURES.md`, `repros/`), worked around narrowly,
@@ -48,36 +54,34 @@ lives in `mncs-math`. See `docs/NUMERIC_MATH_BOUNDARY.md`.
 - `tests/native/` — in-language contracts via `mncs test` (21 int + 36 float `test` declarations)
 - `tests/drivers/` — nullary property programs (P-002 multi-param seeding wrappers retired)
 - `examples/` — consumer-integration programs (also executed)
-- `benches/` + `scripts/bench.py` — steps + wall-clock harness
-- `scripts/` — oracle (`gen_corpora.py`), runners (`run_tests.py`, `run_native_tests.py`), shared lib
+- `benches/` — eight kernels with exact binary64 benchmark corpora
+- `.mncs/project.json` — 75 conformance commands, two contract suites and 40 benchmark commands
 - `repros/` — minimal pressure reproducers
 - `docs/` — architecture, numerical semantics, pressure ledger, benchmarks, Numeric/Math boundary, RFC
 
 ## Quick start
 
-Requires an `mncs-language` checkout (sibling `../mncs-language` by
-default, or set `MNCS_LANGUAGE_DIR`; a prebuilt CLI binary is used
-when present, else `cargo run`). Native tests additionally resolve
-`mncs-test/native` (sibling `../mncs-test` by default).
+Use a sibling Language release CLI, Test and Stdlib. The project entry
+runs the integer corpus on bytecode and both native suites. Each test
+in `.mncs/project.json` supplies an exact argument vector for one suite
+and backend. CI checks all five backends with a checksum-pinned executor
+and retains the result envelopes. For example, run the float reductions
+from the repository root with
 
 ```bash
-python3 scripts/gen_corpora.py              # regenerate corpora from the oracle
-python3 scripts/run_tests.py                # full suite x all backends
-python3 scripts/run_tests.py --backends mncs-research-bytecode   # fast loop
-python3 scripts/run_tests.py --suites scalar_float
-python3 scripts/run_native_tests.py         # in-language contracts via mncs test
-python3 scripts/bench.py --backends mncs-research-bytecode --kernels bench_sum_256
+env MNCS_LIBRARY_PATH=src ../mncs-language/target/release/mncs experiment run src/numerics/vec_float_reduce.mncs --backend mncs-c11 --corpus tests/corpora/vec_float_reduce.json --output-dir target/conformance/vec_float_reduce/mncs-c11
 ```
 
-`MNCS_LIBRARY_PATH` is set to `src/` by the runners; set it yourself
-for direct CLI use (the library resolves as `mncs.numerics.*`).
+The [independent oracle](https://github.com/epi13/mncs-reference-studies/tree/942c3e49f3a8a61d36b2477685fc7eb7da305bc1/experimental/native-oracles/mncs-numerics)
+regenerates all expected values outside this checkout. CI compares the
+entire directory byte for byte before running the matrix.
 
 ## Verification paths
 
 | Path | Runner | What it proves |
 |------|--------|----------------|
-| Corpus bit-exactness | `scripts/run_tests.py` | 418 committed cases green on all five backends; every trap pinned as `runtime_failure` |
-| Native contracts | `scripts/run_native_tests.py` | 57 in-language `test` declarations (boundaries, enums, conversions, operator semantics, generative properties) via `mncs test` |
+| Corpus bit-exactness | `mncs experiment run` | 418 committed cases green on all five backends; every trap pinned as `runtime_failure` |
+| Native contracts | `mncs test` | 57 in-language `test` declarations (boundaries, enums, conversions, operator semantics, generative properties) via `mncs test` |
 
 A `test` declaration cannot express an expected trap, so trap
 coverage stays in the corpora by design; bit-level float checks
