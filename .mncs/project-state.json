@@ -2,9 +2,9 @@
   "schema_version": "mncs.project-intent/1",
   "purpose": "Foundational numerical computing in MNCS, built to be depended upon — and built in a way that pressures the language into revealing what it cannot yet express.",
   "entry": [
-    "env MNCS_LIBRARY_PATH=src ../mncs-language/target/release/mncs experiment run src/numerics/scalar_int.mncs --backend mncs-research-bytecode --corpus tests/corpora/scalar_int.json --output-dir target/conformance/scalar_int/mncs-research-bytecode",
-    "../mncs-language/target/release/mncs test tests/native/contract_float.mncs --library src --library ../mncs-test/native --library ../mncs-stdlib/library --result target/contract_float.json --format json",
-    "../mncs-language/target/release/mncs test tests/native/contract_int.mncs --library src --library ../mncs-test/native --library ../mncs-stdlib/library --result target/contract_int.json --format json"
+    "bin/mncs-numerics scalar-int --backend mncs-research-bytecode --output-dir target/conformance/scalar_int/mncs-research-bytecode",
+    "bin/mncs-numerics contract-float",
+    "bin/mncs-numerics contract-int"
   ],
   "milestones": [
     {

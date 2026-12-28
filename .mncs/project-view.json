@@ -21,6 +21,42 @@
   ],
   "dependencies": [
     {
+      "contract": "mncs-language.compiler-runtime",
+      "envelope": {
+        "op": "any"
+      },
+      "evidence_refs": [
+        ".github/workflows/ci.yml",
+        "README.md"
+      ],
+      "required": true,
+      "scope": "CI test path"
+    },
+    {
+      "contract": "mncs-test.test-provider",
+      "envelope": {
+        "op": "any"
+      },
+      "evidence_refs": [
+        ".github/workflows/ci.yml",
+        "README.md"
+      ],
+      "required": true,
+      "scope": "CI test path"
+    },
+    {
+      "contract": "mncs-stdlib.stdlib-source",
+      "envelope": {
+        "op": "any"
+      },
+      "evidence_refs": [
+        ".github/workflows/ci.yml",
+        "README.md"
+      ],
+      "required": true,
+      "scope": "CI test path"
+    },
+    {
       "contract": "mncs-language.source-profile",
       "envelope": {
         "op": "compatible-minor",
@@ -33,13 +69,13 @@
     }
   ],
   "entry": [
-    "env MNCS_LIBRARY_PATH=src ../mncs-language/target/release/mncs experiment run src/numerics/scalar_int.mncs --backend mncs-research-bytecode --corpus tests/corpora/scalar_int.json --output-dir target/conformance/scalar_int/mncs-research-bytecode",
-    "../mncs-language/target/release/mncs test tests/native/contract_float.mncs --library src --library ../mncs-test/native --library ../mncs-stdlib/library --result target/contract_float.json --format json",
-    "../mncs-language/target/release/mncs test tests/native/contract_int.mncs --library src --library ../mncs-test/native --library ../mncs-stdlib/library --result target/contract_int.json --format json"
+    "bin/mncs-numerics scalar-int --backend mncs-research-bytecode --output-dir target/conformance/scalar_int/mncs-research-bytecode",
+    "bin/mncs-numerics contract-float",
+    "bin/mncs-numerics contract-int"
   ],
   "purpose": "Foundational numerical computing in MNCS, built to be depended upon — and built in a way that pressures the language into revealing what it cannot yet express.",
   "repository": "mncs-numerics",
   "schema_version": "mncs.project-view/1",
-  "source_identity": "sha256:8a0f8da2931cbb64ac39870dc478b354458c9b6577a9fc590544a4f966d131ae",
+  "source_identity": "sha256:c1786ad157c01b35b720f072741257c7524e954005e0309b96f683c84d3c4c49",
   "structure": {}
 }

@@ -110,8 +110,8 @@ is machine-checked on every backend.
   harder for `mncs-geometry`/`mncs-signal`/`mncs-physics` to vendor;
   the few duplicated helpers (`min/max/clamp`) are labeled in-source.
 - **No host-language numerics.** All numerical semantics live in
-  `.mncs`. Python computes oracle values; Rust compiles them. Neither
-  implements library behavior.
+  `.mncs`. Reference Studies computes the frozen expectations. The compiler never
+  supplies the reference values.
 - **Enums over traps for foreseeable domain edges** (empty views,
   zero divisors, singular systems), **traps for genuine faults**
   (overflow, non-finite data, out-of-contract shapes). The boundary

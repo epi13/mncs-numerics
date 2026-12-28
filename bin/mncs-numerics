@@ -1,0 +1,575 @@
+#!/usr/bin/env -S mncs-gen10 run-launcher
+{
+  "schema_version": "mncs.launcher/1",
+  "descriptor": "../applications/launcher.json",
+  "step_budget": 2000000,
+  "inspect_arguments": 1,
+  "routes": {
+    "scalar-int": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../src/numerics/scalar_int.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/scalar_int.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "scalar-float": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../src/numerics/scalar_float.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/scalar_float.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "vec-int": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../src/numerics/vec_int.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/vec_int.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "vec-float-reduce": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../src/numerics/vec_float_reduce.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/vec_float_reduce.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "vec-float-build": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../src/numerics/vec_float_build.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/vec_float_build.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "vec-float-mask": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../src/numerics/vec_float_mask.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/vec_float_mask.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "mat-float-small": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../src/numerics/mat_float_small.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/mat_float_small.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "mat-float": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../src/numerics/mat_float.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/mat_float.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "mat-float-build": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../src/numerics/mat_float_build.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/mat_float_build.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "examples-stats": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../examples/stats.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/examples_stats.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "examples-trapezoid": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../examples/trapezoid.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/examples_trapezoid.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "examples-solve-demo": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../examples/solve_demo.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/examples_solve_demo.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "examples-logistic": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../examples/logistic.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/examples_logistic.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "props-reduce": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/drivers/prop_drivers_reduce.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/props_reduce.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "props-build": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../tests/drivers/prop_drivers_build.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../tests/corpora/props_build.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "contract-float": {
+      "program": "@self",
+      "prefix": [
+        "test",
+        {
+          "relative": "../tests/native/contract_float.mncs"
+        },
+        "--library",
+        {
+          "relative": "../src"
+        },
+        "--library",
+        {
+          "relative": "../../mncs-test",
+          "root_env": "MNCS_TEST_ROOT",
+          "suffix": "native"
+        },
+        "--library",
+        {
+          "relative": "../../mncs-stdlib",
+          "root_env": "MNCS_STDLIB_ROOT",
+          "suffix": "library"
+        },
+        "--result",
+        "target/contract_float.json",
+        "--format",
+        "json"
+      ],
+      "skip": 1
+    },
+    "contract-int": {
+      "program": "@self",
+      "prefix": [
+        "test",
+        {
+          "relative": "../tests/native/contract_int.mncs"
+        },
+        "--library",
+        {
+          "relative": "../src"
+        },
+        "--library",
+        {
+          "relative": "../../mncs-test",
+          "root_env": "MNCS_TEST_ROOT",
+          "suffix": "native"
+        },
+        "--library",
+        {
+          "relative": "../../mncs-stdlib",
+          "root_env": "MNCS_STDLIB_ROOT",
+          "suffix": "library"
+        },
+        "--result",
+        "target/contract_int.json",
+        "--format",
+        "json"
+      ],
+      "skip": 1
+    },
+    "bench-sum-256": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../benches/bench_reduce.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../benches/corpora/bench_sum_256.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "bench-sum-1024": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../benches/bench_reduce.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../benches/corpora/bench_sum_1024.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "bench-dot-256": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../benches/bench_reduce.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../benches/corpora/bench_dot_256.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "bench-masked-dot-256": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../benches/bench_reduce.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../benches/corpora/bench_masked_dot_256.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "bench-rotate-256": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../benches/bench_build.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../benches/corpora/bench_rotate_256.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "bench-axpy-256": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../benches/bench_build.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../benches/corpora/bench_axpy_256.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "bench-matvec-8": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../benches/bench_build.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../benches/corpora/bench_matvec_8.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    },
+    "bench-matmul-8": {
+      "program": "@self",
+      "prefix": [
+        "experiment",
+        "run",
+        {
+          "relative": "../benches/bench_build.mncs"
+        },
+        "--corpus",
+        {
+          "relative": "../benches/corpora/bench_matmul_8.json"
+        }
+      ],
+      "skip": 1,
+      "prepend_paths": {
+        "MNCS_LIBRARY_PATH": [
+          {
+            "relative": "../src"
+          }
+        ]
+      }
+    }
+  }
+}

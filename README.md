@@ -6,15 +6,15 @@
 Foundational numerical computing in MNCS, built to be depended upon — and built in a way that pressures the language into revealing what it cannot yet express.
 
 ```bash
-env MNCS_LIBRARY_PATH=src ../mncs-language/target/release/mncs experiment run src/numerics/scalar_int.mncs --backend mncs-research-bytecode --corpus tests/corpora/scalar_int.json --output-dir target/conformance/scalar_int/mncs-research-bytecode
+bin/mncs-numerics scalar-int --backend mncs-research-bytecode --output-dir target/conformance/scalar_int/mncs-research-bytecode
 ```
 
 ```bash
-../mncs-language/target/release/mncs test tests/native/contract_float.mncs --library src --library ../mncs-test/native --library ../mncs-stdlib/library --result target/contract_float.json --format json
+bin/mncs-numerics contract-float
 ```
 
 ```bash
-../mncs-language/target/release/mncs test tests/native/contract_int.mncs --library src --library ../mncs-test/native --library ../mncs-stdlib/library --result target/contract_int.json --format json
+bin/mncs-numerics contract-int
 ```
 
 Declared capabilities (declarations do not establish execution health):
@@ -61,20 +61,29 @@ lives in `mncs-math`. See `docs/NUMERIC_MATH_BOUNDARY.md`.
 
 ## Quick start
 
-Use a sibling Language release CLI, Test and Stdlib. The project entry
+Use `mncs-gen10` on PATH with sibling Test and Stdlib checkouts. The project entry
 runs the integer corpus on bytecode and both native suites. Each test
 in `.mncs/project.json` supplies an exact argument vector for one suite
-and backend. CI checks all five backends with a checksum-pinned executor
+and backend. CI checks all five backends with a compiler built from pinned source
 and retains the result envelopes. For example, run the float reductions
 from the repository root with
 
 ```bash
-env MNCS_LIBRARY_PATH=src ../mncs-language/target/release/mncs experiment run src/numerics/vec_float_reduce.mncs --backend mncs-c11 --corpus tests/corpora/vec_float_reduce.json --output-dir target/conformance/vec_float_reduce/mncs-c11
+bin/mncs-numerics vec-float-reduce --backend mncs-c11 --output-dir target/conformance/vec_float_reduce/mncs-c11
 ```
 
 The [independent oracle](https://github.com/epi13/mncs-reference-studies/tree/942c3e49f3a8a61d36b2477685fc7eb7da305bc1/experimental/native-oracles/mncs-numerics)
-regenerates all expected values outside this checkout. CI compares the
-entire directory byte for byte before running the matrix.
+regenerates the 418 conformance cases outside this checkout. We verified the
+entire directory byte for byte. CI checks [frozen hashes](docs/corpora.sha256)
+for these inputs and eight benchmarks before running all five backends.
+Regenerate independently and review any differences before changing hashes.
+
+For non-sibling layouts set `MNCS_TEST_ROOT` and `MNCS_STDLIB_ROOT` to the
+checkout roots and `MNCS_LIBRARY_PATH` to the Stdlib library directory.
+On Windows run `mncs.exe run-launcher bin/mncs-numerics contract-int`
+and repeat with `contract-float`. Linux CI uses a locked release build of
+Gen-10 on x86-64. The checks require exact typed results and trap statuses.
+An UNKNOWN proof status remains visible in receipts and never excuses a mismatch.
 
 ## Verification paths
 

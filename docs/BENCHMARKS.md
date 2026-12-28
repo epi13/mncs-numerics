@@ -92,7 +92,7 @@ Use a benchmark command from `.mncs/project.json`. The kernel and
 backend each have their own output directory. For example, run
 
 ```bash
-time env MNCS_LIBRARY_PATH=src ../mncs-language/target/release/mncs experiment run benches/bench_reduce.mncs --backend mncs-research-bytecode --corpus benches/corpora/bench_sum_256.json --output-dir target/conformance/bench_sum_256/mncs-research-bytecode
+time bin/mncs-numerics bench-sum-256 --backend mncs-research-bytecode --output-dir target/conformance/bench_sum_256/mncs-research-bytecode
 ```
 
 Only report timings on successful exact comparisons. Keep the JSON

@@ -1,0 +1,3 @@
+bin/mncs-numerics text eol=lf
+*.mncs text eol=lf
+**/corpora/*.json text eol=lf

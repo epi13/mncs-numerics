@@ -880,7 +880,7 @@ all five backends. The minimal bytecode case also reproduces MNE182.
 The published 066897e executor accepts the minimal case.
 
 ```bash
-../mncs-language/target/release/mncs experiment run repros/P-020-prefix-view/repro.mncs --backend mncs-research-bytecode --corpus repros/P-020-prefix-view/corpus.json --output-dir target/prefix-repro
+mncs-gen10 experiment run repros/P-020-prefix-view/repro.mncs --backend mncs-research-bytecode --corpus repros/P-020-prefix-view/corpus.json --output-dir target/prefix-repro
 ```
 
 The library now rejects an oversized k explicitly and iterates the
