@@ -12,7 +12,11 @@ cargo run -q -p mncs-cli -- experiment run repros/P-015-generic-span-copy/repro.
   --backend mncs-research-bytecode --corpus repros/P-015-generic-span-copy/corpus.json
 ```
 
-Elaboration fails with `MNB142: functional span copy requires an
+Gen-10 compiler `707a89f` accepts this fixture with `generic-span.patch`.
+Run `mncs-gen10 experiment run` with the same source, backend and corpus
+arguments above. Production `rotate_left` now uses this two-copy form.
+
+Before that fix, elaboration failed with `MNB142: functional span copy requires an
 exact-bound destination; views refuse` (plus `MNB146`/`MNB147`/
 `MNB148` on the instantiation): the `[f64; N]` destination counts as
 a view while `N` is symbolic, even though the identical value accepts

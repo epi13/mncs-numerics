@@ -45,16 +45,17 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: epi13/mncs-compiler
-          ref: 4c1068cff0252a498b628d65c4c8876ce6d9db39
+          ref: 707a89fb44a908b7c40c14d7b8056d175bd99409
           path: compiler
           sparse-checkout: bootstrap/gen10
           persist-credentials: false
-      - name: Enable static proofs
+      - name: Enable static proofs and generic span copies
         working-directory: bootstrap
         shell: bash
         run: |
           git apply --cached ../compiler/bootstrap/gen10/static-proofs.patch
-          git checkout-index -f crates/mncs-model/src/obligations.rs crates/mncs-compiler/src/frontend.rs
+          git apply --cached ../compiler/bootstrap/gen10/generic-span.patch
+          git checkout-index -f crates/mncs-model/src/obligations.rs crates/mncs-compiler/src/frontend.rs crates/mncs-model/src/body.rs crates/mncs-model/src/generics.rs
       - name: Bootstrap the pinned compiler
         working-directory: bootstrap
         run: |
@@ -164,16 +165,17 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: epi13/mncs-compiler
-          ref: 4c1068cff0252a498b628d65c4c8876ce6d9db39
+          ref: 707a89fb44a908b7c40c14d7b8056d175bd99409
           path: compiler
           sparse-checkout: bootstrap/gen10
           persist-credentials: false
-      - name: Enable static proofs
+      - name: Enable static proofs and generic span copies
         working-directory: bootstrap
         shell: bash
         run: |
           git apply --cached ../compiler/bootstrap/gen10/static-proofs.patch
-          git checkout-index -f crates/mncs-model/src/obligations.rs crates/mncs-compiler/src/frontend.rs
+          git apply --cached ../compiler/bootstrap/gen10/generic-span.patch
+          git checkout-index -f crates/mncs-model/src/obligations.rs crates/mncs-compiler/src/frontend.rs crates/mncs-model/src/body.rs crates/mncs-model/src/generics.rs
       - name: Build Gen-10 for Windows
         working-directory: bootstrap
         run: cargo build --locked -p mncs-cli

@@ -56,7 +56,7 @@ the workspace there).
 | P-012 | No correctly-rounded FMA | accuracy note | confirmed |
 | P-013 | No callable values/closures for elementwise kernels | expressiveness | acknowledged constraint |
 | P-014 | Loop lowering is vectorization-hostile (C11 state machine, per-lane fail edges) | performance | confirmed (C11 exhibit re-emitted byte-identical at `a7a8c05`) |
-| P-015 | `copy_span` refuses symbolic-bound destinations | expressiveness blocker | confirmed, worked around (lane-loop `rotate_left`) |
+| P-015 | `copy_span` refuses symbolic-bound destinations | expressiveness blocker | resolved on Gen-10 707a89f (two bulk copies) |
 | P-016 | Generic `checked_index` panics four backends (`unreachable`) | correctness blocker (compiler crash) | confirmed, no workaround (gather kernels withheld) |
 | P-017 | No `exp`/`log`/real-power intrinsics | expressiveness blocker (family) | confirmed |
 | P-018 | Inference does not flow through `up_to` view bounds (MNE220) | ergonomics | confirmed, worked around (one explicit `<N>`) |
@@ -666,7 +666,23 @@ disposition after re-running against the current toolchain:
 
 ## P-015 — `copy_span` refuses symbolic-bound destinations
 
-- **Severity:** expressiveness blocker. **Status:** confirmed, worked around.
+- **Severity:** expressiveness blocker. **Status:** resolved on Gen-10 `707a89f`.
+- **Migration:** `rotate_left` copies the suffix into the front and the
+  original prefix into the tail. Both copies read the original sequence.
+  The corpus and its exact-bit expectations are unchanged. The diagnosis
+  and workaround below describe the earlier compiler.
+- **Verification:** Linux x86-64, archived Language `f06513c` plus compiler
+  `707a89f` static proofs and generic span patches, locked release build
+  with opt-level 1 and LTO disabled. All 117 project commands ran.
+  Each of bytecode, C11, LLVM, Cranelift and Wasm matched all 426
+  expected statuses and exact values, including 26 expected traps.
+  Both native suites passed (57 tests, no fallback). All 15 test
+  corpora matched the independent reference generator byte for byte.
+  The six rotation cases each used nine bytecode steps, versus 19 to
+  96 before migration. These are interpreter steps, not elapsed time.
+  The experiment reports retain UNKNOWN static obligations. This
+  verification covers execution with zero tolerance, including the
+  original P-015 corpus on every backend.
 - **Affects:** every generic bulk-copy kernel (rotation, splice,
   block moves) — the new `rotate_left` in
   `src/numerics/vec_float_build.mncs`.
@@ -676,7 +692,7 @@ disposition after re-running against the current toolchain:
   (expects `rot_sym<4>` = `[2.0, 3.0, 4.0, 1.0]`).
 - **Expected:** `[f64; N]` destinations copy like `[f64; 4]` ones, or
   an honest capacity diagnostic.
-- **Actual:** elaboration fails with `MNB142` (functional span copy
+- **Historical result:** elaboration failed with `MNB142` (functional span copy
   requires an exact-bound destination; views refuse) plus `MNB146`/
   `MNB147`/`MNB148` on the instantiation. The `[f64; N]` destination
   counts as a view while `N` is symbolic — although the identical
@@ -696,7 +712,7 @@ disposition after re-running against the current toolchain:
   are fine; self-copy is fine; chaining is fine — each reduced to a
   passing probe. Only symbolic-bound destinations fail, concrete or
   generic context alike once `N` is symbolic.
-- **Workaround:** `rotate_left` spells the rotation as a
+- **Previous workaround:** `rotate_left` spelled the rotation as a
   `replace`-traversal with modular index arithmetic (committed, all
   backends, 6 corpus cases). Cost: O(N) lane checks where one bulk
   move belongs; the source comment names P-015 as the migration

@@ -61,7 +61,10 @@ lives in `mncs-math`. See `docs/NUMERIC_MATH_BOUNDARY.md`.
 
 ## Quick start
 
-Use `mncs-gen10` on PATH with sibling Test and Stdlib checkouts. The project entry
+Use `mncs-gen10` on PATH with sibling Test and Stdlib checkouts.
+Generic rotation requires the compiler's `generic-span.patch` from
+`707a89f` or a compatible build. CI applies it alongside the static proofs.
+The project entry
 runs the integer corpus on bytecode and both native suites. Each test
 in `.mncs/project.json` supplies an exact argument vector for one suite
 and backend. CI checks all five backends with a compiler built from pinned source
@@ -111,8 +114,8 @@ filed. P-001 (float construction on LLVM/WASM), P-002 (host
 multi-param seeding), and P-006 (Cranelift arity crash) are
 repaired; the P-002 driver wrappers are retired. Earlier additions:
 `vec_float_mask` (lazy-match guarded kernels), `rotate_left`,
-generic-argument inference at ~35 call sites, and pressures P-015
-(generic `copy_span`), P-016 (generic `checked_index` backend
+generic-argument inference at ~35 call sites, the P-015 migration to
+two generic `copy_span` calls, and pressures P-016 (generic `checked_index` backend
 panic), P-017 (no `exp`/`log`), P-018 (inference through view
 bounds). New in this campaign: the native contract suites, pressure
 P-019 (Nat inference from literals), and `docs/NUMERIC_MATH_BOUNDARY.md`.

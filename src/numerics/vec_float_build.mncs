@@ -109,18 +109,13 @@ fn reversed<N: Nat>(xs: [f64; N]) -> (result: [f64; N]) {
 
 // Left rotation by k positions: out[i] = xs[(i + k) % N].
 // Contract: N >= 1 (k % N must not divide by zero); k is reduced mod
-// N, so full and overflowing rotations are total. Spelled as one
-// replace-traversal with modular index arithmetic: the bulk
-// `copy_span` form is inexpressible for symbolic N (pressure P-015 —
-// copy_span refuses symbolic-bound destinations), so the lane loop is
-// the honest implementation until that lands.
+// N. Copy the suffix first and the prefix second, always reading
+// the original input. Requires Gen-10 generic span support (P-015).
 fn rotate_left<N: Nat>(xs: [f64; N], k: u64) -> (result: [f64; N]) {
     let n: u64 = xs.len;
     let k2: u64 = k % n;
-    iterate i over xs carrying out: [f64; N] = xs {
-        next out = replace(out, i, xs[(i + k2) % n]);
-    }
-    return out;
+    let tmp: [f64; N] = copy_span(xs, 0, xs, k2, n - k2);
+    return copy_span(tmp, n - k2, xs, 0, k2);
 }
 
 // Fill-like construction from an exemplar: out[i] = x for every lane.
