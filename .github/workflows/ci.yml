@@ -42,12 +42,36 @@ jobs:
           ref: f06513c35583ab74258b360ca4a903d9b487f14f
           path: bootstrap
           persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: epi13/mncs-compiler
+          ref: 4c1068cff0252a498b628d65c4c8876ce6d9db39
+          path: compiler
+          sparse-checkout: bootstrap/gen10
+          persist-credentials: false
+      - name: Enable static proofs
+        working-directory: bootstrap
+        shell: bash
+        run: |
+          git apply --cached ../compiler/bootstrap/gen10/static-proofs.patch
+          git checkout-index -f crates/mncs-model/src/obligations.rs crates/mncs-compiler/src/frontend.rs
       - name: Bootstrap the pinned compiler
         working-directory: bootstrap
         run: |
           cargo build --locked --release -p mncs-cli
           ln -s mncs target/release/mncs-gen10
           echo "$PWD/target/release" >> "$GITHUB_PATH"
+      - name: Check static proof execution and repository obligations
+        shell: bash
+        run: |
+          cli=bootstrap/target/release/mncs
+          if [[ "$RUNNER_OS" == Windows ]]; then cli+=.exe; fi
+          python -I compiler/bootstrap/gen10/check_static_proofs.py "$cli"
+          python -I compiler/bootstrap/gen10/check_proof_joins.py "$cli"
+          "$cli" obligations numerics/src/numerics/scalar_int.mncs | jq -e '
+            .obligations | select(length > 0 and all(.[]; .status == "PASS" or .status == "UNKNOWN"))
+            | {proved: map(select(.status == "PASS")) | length, unresolved: map(select(.status == "UNKNOWN")) | length}
+            | select(.proved > 0)'
       - name: Install LLVM tools
         run: sudo apt-get update && sudo apt-get install -y llvm clang
       - name: Check inputs and run native contracts
@@ -137,9 +161,33 @@ jobs:
           ref: f06513c35583ab74258b360ca4a903d9b487f14f
           path: bootstrap
           persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: epi13/mncs-compiler
+          ref: 4c1068cff0252a498b628d65c4c8876ce6d9db39
+          path: compiler
+          sparse-checkout: bootstrap/gen10
+          persist-credentials: false
+      - name: Enable static proofs
+        working-directory: bootstrap
+        shell: bash
+        run: |
+          git apply --cached ../compiler/bootstrap/gen10/static-proofs.patch
+          git checkout-index -f crates/mncs-model/src/obligations.rs crates/mncs-compiler/src/frontend.rs
       - name: Build Gen-10 for Windows
         working-directory: bootstrap
         run: cargo build --locked -p mncs-cli
+      - name: Check static proof execution and repository obligations
+        shell: bash
+        run: |
+          cli=bootstrap/target/debug/mncs
+          if [[ "$RUNNER_OS" == Windows ]]; then cli+=.exe; fi
+          python -I compiler/bootstrap/gen10/check_static_proofs.py "$cli"
+          python -I compiler/bootstrap/gen10/check_proof_joins.py "$cli"
+          "$cli" obligations numerics/src/numerics/scalar_int.mncs | jq -e '
+            .obligations | select(length > 0 and all(.[]; .status == "PASS" or .status == "UNKNOWN"))
+            | {proved: map(select(.status == "PASS")) | length, unresolved: map(select(.status == "UNKNOWN")) | length}
+            | select(.proved > 0)'
       - name: Run the two native suites through the Windows launcher
         working-directory: numerics
         run: |
